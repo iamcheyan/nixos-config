@@ -239,6 +239,10 @@ in
   # from swapDevices alone.
   boot.resumeDevice = "/dev/disk/by-uuid/cfceef33-5044-4a72-8c01-c8d1f4444f00";
 
+  # Prevent applications (such as Bitwarden / Electron memfd_secret) from disabling
+  # disk hibernation dynamically via the kernel's secretmem_active() check.
+  boot.kernelParams = [ "secretmem.enable=0" ];
+
   # Keep lid/power-button suspend. Do not auto-sleep on idle.
   services.logind.settings.Login = {
     IdleAction = "ignore";
