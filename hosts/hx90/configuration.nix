@@ -192,6 +192,45 @@ in
     };
   };
 
+  # Keep the Intel AX200 awake. HX90 is an always-on remote host and the
+  # extender occasionally loses beacons while the adapter is in its default
+  # power-saving mode; that can leave NetworkManager with IPv6 but no IPv4.
+  boot.extraModprobeConfig = ''
+    options iwlwifi power_scheme=1
+  '';
+
+  # Recover the common partial-reconnect state without restarting Cindy or
+  # NetworkManager globally: Wi-Fi is associated, but IPv4/DHCP disappeared.
+  systemd.services.hx90-wifi-ipv4-recovery = {
+    description = "Recover missing IPv4 lease on HX90 Wi-Fi";
+    wantedBy = [ "multi-user.target" ];
+    after = [ "NetworkManager.service" ];
+    wants = [ "NetworkManager.service" ];
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = pkgs.writeShellScript "hx90-wifi-ipv4-recovery" ''
+        set -eu
+        iface=wlp3s0
+        connection=C40FA623BF09-5G
+        if ${pkgs.networkmanager}/bin/nmcli -t -f GENERAL.STATE device show "$iface" | grep -q '^GENERAL.STATE:100'; then
+          if ! ${pkgs.iproute2}/bin/ip -4 route show default dev "$iface" | grep -q '^default'; then
+            ${pkgs.networkmanager}/bin/nmcli connection up "$connection"
+          fi
+        fi
+      '';
+    };
+  };
+
+  systemd.timers.hx90-wifi-ipv4-recovery = {
+    description = "Periodically check HX90 Wi-Fi IPv4 lease";
+    wantedBy = [ "timers.target" ];
+    timerConfig = {
+      OnBootSec = "2min";
+      OnUnitActiveSec = "1min";
+      Unit = "hx90-wifi-ipv4-recovery.service";
+    };
+  };
+
   # The peer is bound to this host's LAN address; only the local subnet may
   # connect to TCP/8377 and the Syncthing data port.
   networking.firewall.extraCommands = ''
