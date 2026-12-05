@@ -18,8 +18,8 @@ EOF
 
 flake_dir="${NIXOS_CONFIG:-$HOME/nixos-config}"
 host="$(hostname -s)"
-if [[ -z "${INUA_DEV_DIR:-}" && "$host" == "hx90" && -d "$HOME/development/inua-wayfire" ]]; then
-  export INUA_DEV_DIR="$HOME/development/inua-wayfire"
+if [[ -z "${INUA_DEV_DIR:-}" && "$host" == "hx90" && -d "$HOME/development/inua" ]]; then
+  export INUA_DEV_DIR="$HOME/development/inua"
 fi
 history_dir="/var/lib/nixos-update/history"
 sudo_cmd="/run/wrappers/bin/sudo"
@@ -192,7 +192,7 @@ command -v omarchy >/dev/null || { echo "omarchy is not available" >&2; exit 1; 
 command -v flatpak >/dev/null || { echo "flatpak is not available" >&2; exit 1; }
 command -v nixos-rebuild >/dev/null || { echo "nixos-rebuild is not available" >&2; exit 1; }
 [[ -n "${INUA_DEV_DIR:-}" && -d "$INUA_DEV_DIR" ]] || {
-  echo "INUA_DEV_DIR must point to the Inua checkout (for HX90, usually ~/development/inua-wayfire)." >&2
+  echo "INUA_DEV_DIR must point to the Inua checkout (for HX90, usually ~/development/inua)." >&2
   exit 1
 }
 
