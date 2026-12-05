@@ -14,6 +14,9 @@ export PATH="/run/current-system/sw/bin:/run/wrappers/bin:$HOME/.nix-profile/bin
 
 FLAKE_DIR="${NIXOS_CONFIG:-$HOME/nixos-config}"
 HOST="$(hostname -s)"
+if [[ -z "${INUA_DEV_DIR:-}" && "$HOST" == "hx90" ]]; then
+  INUA_DEV_DIR="$HOME/development/inua"
+fi
 MODE=""
 REF="main"
 DRY_RUN=0
@@ -84,7 +87,11 @@ if [[ "$MODE" == controller ]]; then
   log "controller mode: deploying ref '$REF' (deterministic, no input float)"
   run git -C "$FLAKE_DIR" fetch origin "$REF"
   run git -C "$FLAKE_DIR" checkout --detach "origin/$REF"
-  run sudo nixos-rebuild switch --impure --flake "$FLAKE_DIR#$HOST"
+  if [[ -n "${INUA_DEV_DIR:-}" ]]; then
+    run sudo env "INUA_DEV_DIR=$INUA_DEV_DIR" nixos-rebuild switch --impure --flake "$FLAKE_DIR#$HOST"
+  else
+    run sudo nixos-rebuild switch --impure --flake "$FLAKE_DIR#$HOST"
+  fi
   log "writing controller sentinel…"
   run mkdir -p "$STATE_DIR"
   run touch "$SENTINEL"
