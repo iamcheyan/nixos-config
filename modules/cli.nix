@@ -42,6 +42,7 @@
     # Archiving & file management
     yazi
     ranger
+    vifm
     zip
     unzip
     p7zip
