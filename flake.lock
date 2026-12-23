@@ -184,11 +184,11 @@
         "nixpkgs": "nixpkgs"
       },
       "locked": {
-        "lastModified": 1797975334,
-        "narHash": "sha256-+BKnfPtzRHFzZJhMULXh8lJX/Kel6Auop96jhOiNxC4=",
+        "lastModified": 1797979976,
+        "narHash": "sha256-aIyxu9D6QwGI0H3JcBO+yB5x+y/M88ypQGb7aRTfc8k=",
         "owner": "sinelaw",
         "repo": "fresh",
-        "rev": "0577ab632091b08f2c911d5583098df4b267c3f6",
+        "rev": "a94ac319b11e7876e8283db8aaa6ef36c805da5a",
         "type": "github"
       },
       "original": {
