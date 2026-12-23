@@ -151,6 +151,11 @@ in
     qemu.swtpm.enable = true;
   };
   programs.virt-manager.enable = true;
+  # libvirtd pulls in cloud-hypervisor 53.1, which nixpkgs 26.05 marks
+  # insecure (GHSA-v7p5-939x-236r) without shipping the fixed 54.2 on this
+  # branch. Permit it temporarily so CI evaluation passes; guests here are
+  # trusted. Remove once the branch ships a fixed cloud-hypervisor.
+  nixpkgs.config.permittedInsecurePackages = [ "cloud-hypervisor-53.1" ];
   users.users.tetsuya.extraGroups = [ "libvirtd" ];
 
   # Keep the Hermes remote API peer available when the user is logged out.
