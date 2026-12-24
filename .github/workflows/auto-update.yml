@@ -1,6 +1,6 @@
 name: Auto-update flake inputs
 
-# Floats every tracked input to its branch tip (nixos-26.05 security backports
+# Floats every tracked input to its branch tip (stable security backports
 # included) and commits the new flake.lock to bot/auto-update. The checkout uses
 # NIX_CI_GITHUB_TOKEN so its push triggers ci-build.yml on that branch; CI builds
 # and — on success —
@@ -50,7 +50,16 @@ jobs:
           git config user.name  "nixos-config bot"
           git config user.email "bot@iamcheyan.com"
           git fetch origin main
-          git merge --no-edit FETCH_HEAD
+          if ! git merge --no-edit FETCH_HEAD; then
+            # Daily pins can overlap a release upgrade. Start from main's
+            # lockfile only when it is the sole conflict, then float again.
+            if [ "$(git diff --name-only --diff-filter=U)" != "flake.lock" ]; then
+              exit 1
+            fi
+            git checkout --theirs -- flake.lock
+            git add flake.lock
+            git commit --no-edit
+          fi
           nix flake update
           if ! git diff --quiet -- flake.lock; then
             git add flake.lock
