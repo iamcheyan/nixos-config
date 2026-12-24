@@ -3,14 +3,20 @@ let
   # Tencent retired nixpkgs' fixed Linux AppImage URL. Keep WeChat on its
   # existing Nix package until the Flathub package's external-data checksum
   # works reliably again.
+  # nixpkgs 26.11 restructured wechat: linux.nix now takes pname/passthru/meta
+  # (passthru.source carries version + src) instead of version/src directly.
   wechatAppImage = pkgs.callPackage (pkgs.path + "/pkgs/by-name/we/wechat/linux.nix") {
     pname = "wechat";
-    version = "4.1.1.8";
-    meta = pkgs.wechat.meta;
-    src = pkgs.fetchurl {
-      name = "WeChatLinux_4.1.1.8_x86_64.AppImage";
-      url = "https://github.com/trouter-ai/wechat-linux-versions/releases/download/v4.1.1.8/WeChatLinux_4.1.1.8_x86_64.AppImage";
-      hash = "sha256-RX26ArkbAxzdRBLu4HT7v/udnQax5Q/Bgi00hw4RSZA=";
+    meta = _finalAttrs: pkgs.wechat.meta;
+    passthru = _finalAttrs: {
+      source = {
+        version = "4.1.1.8";
+        src = {
+          url = "https://github.com/trouter-ai/wechat-linux-versions/releases/download/v4.1.1.8/WeChatLinux_4.1.1.8_x86_64.AppImage";
+          hash = "sha256-RX26ArkbAxzdRBLu4HT7v/udnQax5Q/Bgi00hw4RSZA=";
+        };
+        upstream.url = "https://github.com/trouter-ai/wechat-linux-versions/releases/download/v4.1.1.8/WeChatLinux_4.1.1.8_x86_64.AppImage";
+      };
     };
   };
   # WeChat's bundled Qt runs through XWayland. Ask Qt 5 to use RandR's

@@ -4,9 +4,9 @@
   inputs = {
     # Pin the migration baseline to the installed NixOS release. Upgrade this
     # deliberately after the new machine is stable.
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
 
-    # WinBoat's maintained Nix package is newer than the stable 26.05 package.
+    # WinBoat's maintained Nix package is newer than the stable 26.11 package.
     # Keep this input isolated so it does not change the system package set.
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
 
@@ -16,14 +16,14 @@
     };
 
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
     # macOS system management for the Apple Silicon host. Keep this on the
-    # matching 26.05 branch while the NixOS side uses nixpkgs 26.05.
+    # matching 26.11 branch while the NixOS side uses nixpkgs 26.11.
     nix-darwin = {
-      url = "github:nix-darwin/nix-darwin/nix-darwin-26.05";
+      url = "github:nix-darwin/nix-darwin/nix-darwin-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
